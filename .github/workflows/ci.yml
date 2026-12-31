@@ -19,9 +19,13 @@ env:
 jobs:
   changes:
     name: what the branch touched
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      verified: ${{ steps.pr.outputs.verified_run }}
       rust: ${{ steps.look.outputs.rust }}
       picker: ${{ steps.look.outputs.picker }}
       deps: ${{ steps.look.outputs.deps }}
@@ -31,6 +35,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - id: pr
+        name: Check for identical tested code
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+        run: node .github/scripts/verified-pr.mjs ci
+      - name: PR checkout matches the branch tree
+        if: github.event_name == 'pull_request' && steps.pr.outputs.same_tree == 'true'
+        run: git rev-parse 'HEAD^{tree}'
+
       - id: look
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -39,7 +54,7 @@ jobs:
   test:
     name: test / ${{ matrix.os }}
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.rust == 'true' && needs.changes.outputs.verified == ''
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -106,13 +121,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every system passed, or the branch never touched what they test
+      - name: Check platform results or the matching PR run
         env:
           LOOKED: ${{ needs.changes.result }}
           RUST: ${{ needs.changes.outputs.rust }}
+          VERIFIED: ${{ needs.changes.outputs.verified }}
           RESULT: ${{ needs.test.result }}
         run: |
           [ "$LOOKED" = "success" ] || { echo "::error::what the branch touched could not be read ($LOOKED)"; exit 1; }
+          if [ -n "$VERIFIED" ] && [ "$RESULT" = "skipped" ]; then
+            echo "Both platform tests passed on this tree in Actions run $VERIFIED."
+            exit 0
+          fi
           [ "$RESULT" = "success" ] || { [ "$RUST" = "false" ] && [ "$RESULT" = "skipped" ]; } \
             || { echo "::error::the tests ended as $RESULT"; exit 1; }
 
@@ -150,8 +170,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-      # Coverage, which runs the tests everywhere else, skips Dependabot's bumps.
-      - if: github.event.pull_request.user.login == 'dependabot[bot]'
+      # Run the UI suite here when the coverage job will not run.
+      - if: github.event.pull_request.user.login == 'dependabot[bot]' || needs.changes.outputs.verified != ''
         run: npm test
 
   prose:
@@ -169,6 +189,7 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run lint:md
+      - run: node --test .github/scripts/verified-pr.test.mjs
 
   # On a pull request only the manifests, the locks and deny.toml can change what this says; main reads it every push.
   audit:
@@ -184,46 +205,30 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
         with:
           command: check bans licenses sources
-      # A warning on a pull request, red on main until the branch the Rules advisories job leaves is merged.
       - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
         with:
           command: check advisories
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: ${{ !cancelled() }}
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
 
       - name: npm advisories in the picker
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() }}
         working-directory: app
         run: npm audit --package-lock-only --audit-level=moderate
       - name: npm advisories in the repository tooling
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
-        env:
-          # braces has no patched release; it reaches markdownlint-cli2 through globby, dev tooling only.
-          KNOWN: GHSA-vfj7-8cjw-p6xm
-        run: |
-          npm audit --package-lock-only --json > "$RUNNER_TEMP/audit.json" || true
-          jq -e '.vulnerabilities' "$RUNNER_TEMP/audit.json" > /dev/null
-          found=$(jq -r '[.vulnerabilities[].via[] | objects
-            | select(.severity != "low" and .severity != "info") | .url] | unique[]' "$RUNNER_TEMP/audit.json")
-          left=$(grep -v "/$KNOWN\$" <<< "$found" || true)
-          if [ -n "$left" ]; then
-            echo "::error::npm advisories at moderate or above:"
-            echo "$left"
-            exit 1
-          fi
-          if ! grep -q "/$KNOWN\$" <<< "$found"; then
-            echo "::warning::$KNOWN no longer shows up; drop it from this step"
-          fi
+        if: ${{ !cancelled() }}
+        run: npm audit --package-lock-only --audit-level=moderate
 
   coverage:
     name: coverage
     needs: changes
     # A dependency bump changes no line of ours, and neither does prose, so they pay for neither coverage nor Sonar.
     if: >-
-      github.actor != 'dependabot[bot]'
+      github.event.pull_request.user.login != 'dependabot[bot]'
+      && needs.changes.outputs.verified == ''
       && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.picker == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -296,7 +301,7 @@ jobs:
     name: coverage / the Mac crate
     needs: changes
     runs-on: macos-latest
-    if: github.actor != 'dependabot[bot]' && needs.changes.outputs.rust == 'true'
+    if: github.event.pull_request.user.login != 'dependabot[bot]' && needs.changes.outputs.rust == 'true' && needs.changes.outputs.verified == ''
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -333,7 +338,7 @@ jobs:
       && vars.SONAR_ORGANIZATION != ''
       && needs.coverage.result == 'success'
       && (needs.coverage-mac.result == 'success' || needs.coverage-mac.result == 'skipped')
-      && github.actor != 'dependabot[bot]'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
       && (github.event_name == 'push'
       || github.event.pull_request.head.repo.full_name == github.repository)
     steps:
