@@ -59,7 +59,9 @@ Changing the address or contents of a list preserves its linked rules. When remo
 
 ## Data and updates
 
-Settings, rules, and the domain-list cache stay on your computer. LinkUnbound has neither telemetry nor a report generator. It contacts GitHub for app updates and reaches the configured list sources when refreshing them. It verifies the installer signature and version before applying an update.
+Settings, rules and cached lists stay on your computer. LinkUnbound has no telemetry. It contacts GitHub for app updates and your chosen sources for domain lists. It verifies the installer signature and version before applying an update.
+
+The [privacy policy](PRIVACY.md) explains which addresses are saved, when the app connects to the network and how to remove your data.
 
 ## Releasing a new version
 

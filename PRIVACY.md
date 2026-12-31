@@ -1,300 +1,115 @@
-# Privacy Policy
+# LinkUnbound (WeslyG) privacy policy
 
-**Last updated:** October 4, 2026
+[Русская версия](#русская-версия) · [Source code](https://github.com/WeslyG/LinkUnbound) · [Policy history](https://github.com/WeslyG/LinkUnbound/commits/main/PRIVACY.md)
 
----
+This policy covers the [WeslyG fork](https://github.com/WeslyG/LinkUnbound/releases), including **WeslyG.LinkUnbound 2.1.1** on Windows and the macOS app. It does not cover other editions of LinkUnbound.
 
-## The Short Version
+**LinkUnbound chooses a browser on your device.** It has no user accounts, analytics, telemetry or cloud sync. It does not send the links you open, your rules, browser list or error log to the maintainer. The app contacts GitHub for updates and can fetch domain lists from their publishers.
 
-**Everything stays on your computer.** LinkUnbound does not collect, transmit, or share any of your data. There is no cloud, no accounts, no telemetry, no analytics, no tracking. Nothing leaves your machine.
+## What happens when you open a link
 
-This is a technical fact you can verify yourself: the entire source code is [open and public](https://github.com/rgdevment/LinkUnbound). Read the code, run a network monitor, check for yourself.
+LinkUnbound receives addresses and supported local file paths that the system or another app hands to it. It does not monitor the tabs or history of your browsers. A click handled entirely inside a browser usually bypasses LinkUnbound.
 
----
+The app compares the address with your rules and cached lists locally. It passes the destination to the browser or profile selected by a rule, your fallback setting or your choice in the picker. That browser handles the visit under its own privacy settings. Choosing **Copy** in the picker puts the address on the system clipboard, which may have history or sync enabled.
 
-## Privacy Philosophy
+For rules tied to an app, LinkUnbound estimates the source from the foreground application. It uses the executable name on Windows or the app name and bundle identifier on macOS. This estimate can be wrong. On macOS it tracks the last active app in memory. A saved app-specific rule includes its source identifier.
 
-LinkUnbound was built with privacy as the foundation, not an afterthought. Every design decision starts from the same principle: **your data stays on your machine.**
+**An exact-address rule saves the full URL, including query parameters.** A password reset link or sign-in URL can contain a secret. Use a site or host rule for those links. The app keeps no chronological browsing history.
 
-- **Local-only by design** — Your data never leaves your computer.
-- **No telemetry** — No measurement, no tracking, no analysis of your usage.
-- **No analytics** — No Google Analytics, no App Insights, no Sentry, nothing.
-- **No accounts** — No sign-up, no login, no user profiles.
-- **No cloud sync** — Your configuration is yours alone.
-- **No automatic reporting** — Nothing is sent anywhere without your explicit action.
-- **Fully auditable** — Every line of code is open source under [GPLv3](LICENSE).
+## When the app makes network requests
 
----
+### Domain lists
 
-## What Data Does LinkUnbound Store?
+- Pasting domains as text keeps the list local. Matching a link, including a “not in this list” rule, does not send a lookup to a list provider.
+- Built-in lists for Russia and Ukraine come from [itdoginfo/allow-domains](https://github.com/itdoginfo/allow-domains) on `raw.githubusercontent.com`. Custom lists use the HTTPS address you specify.
+- Saving a URL-based list downloads it immediately. Saving a rule can fetch a missing list. Manual refresh also makes a request. These actions work with automatic refresh off.
+- **Automatic list refresh is off by default.** When enabled in **Settings → Application → Domain lists**, it checks for outdated remote lists used by rules while list matching is enabled. The default age is 24 hours. Turning off matching or refresh leaves existing files in place.
+- The app requests the list itself over HTTPS without following redirects. The provider sees the requested path and query string. **Do not put secrets in a list URL.** The app also saves that URL in plain text. A publisher can change which destinations match your rules, so use sources you trust.
 
-LinkUnbound stores only what it needs to function:
+### Application updates
 
-### Browser List
+Background update checks are on by default. The resident app checks whether an update request is due shortly after startup and every six hours. After a successful check it normally reuses the result for 24 hours. Turning off background checks under **Settings → Application** stops the resident check. Opening or leaving Settings open can still trigger a due check. A manual check can run sooner.
 
-| Data               | Purpose                           | Format |
-| :----------------- | :-------------------------------- | :----- |
-| Browser name       | Display in picker                 | JSON   |
-| Executable path    | Launch the selected browser       | JSON   |
-| Icon path          | Show browser icon in picker       | JSON   |
-| Extra arguments    | Custom launch flags (if any)      | JSON   |
-| Custom flag        | Distinguish manually-added browsers | JSON |
+The app requests [release metadata](https://raw.githubusercontent.com/WeslyG/LinkUnbound/manifest/release-manifest.json) from GitHub. Its `User-Agent` includes the app version. When you choose to update, it fetches channel metadata from the fork and the installer from GitHub Releases and its delivery servers. The requested file can identify your platform and architecture. The app checks the version and verifies the update signature before installation.
 
-### Domain Rules
+As with other web requests, GitHub and list providers can see your connection’s IP address, request time and HTTP headers. Their own policies govern server logs. Links you choose to open from the interface, including the welcome test link to the fork, open in a browser.
 
-| Data            | Purpose                                             | Format |
-| :-------------- | :-------------------------------------------------- | :----- |
-| What it covers  | A site, a host or one exact address (e.g., `github.com`) | JSON |
-| Browser ID      | Which browser opens that domain                     | JSON   |
-| Originating app | Scope the rule to the app a link came from          | JSON   |
-| Private flag    | Whether the rule opens the link in a private window | JSON   |
+## Local storage and removal
 
-A rule for one exact address keeps that address whole, query string included, because that is
-what it has to match. If a link carries a session or a reset token, choose the site or the host
-instead of "this address" when you ask LinkUnbound to remember it.
+The usual data folders are `%LOCALAPPDATA%\LinkUnboundWeslyG` on Windows and `~/Library/Application Support/LinkUnbound` on macOS. The app relies on OS file permissions. It does not encrypt its configuration files.
 
-### Originating Application
+| Files | Purpose |
+| --- | --- |
+| `rules.json` | Matching conditions, source apps, browser and profile choices, private-window and fallback rules |
+| `browsers.json` and `icons/` | Browser names, executable paths, launch arguments, profile names and IDs, shortcuts and icons. Detection reads local browser registrations or app bundles and supported Chromium browsers’ `Local State` for profiles. |
+| `domain-list-sources.json` and `domain-lists/` | Custom list names, IDs and source URLs, local copies of the domain entries and file timestamps used for refresh |
+| `preferences.json` and `shortcut` | Preferences, shortcut state and local markers for welcome, news and star prompts |
+| `picked` | Time of the last successful opening, used by the welcome test, without the URL |
+| `fork-update.json` and `fork-updating.json` | Update checks, channel selection, available version and installation progress |
+| `errors.log` | Up to 200 recent diagnostic entries. The app masks common user paths and strips paths and queries from recognized web URLs. Hostnames and error details can remain. |
 
-To offer "always open links from this app here", LinkUnbound has to know which
-application asked the system to open the link. It is read like this:
+Windows upgrades from an earlier fork may copy settings and lists from `%LOCALAPPDATA%\LinkUnbound` and leave the originals there. The operating system also manages browser registration and login items. On macOS, system preferences can store the previous default handler.
 
-| Platform | How the origin is determined                     | Reliability |
-| :------- | :----------------------------------------------- | :---------- |
-| Windows  | The application in the foreground at that moment | Approximate |
-| macOS    | The application in the foreground at that moment | Approximate |
+Delete individual rules and custom lists in Settings. Removing a list in use asks you to confirm removal of the linked rules. **Reset clears rules and saved browser entries.** Preferences, list sources, caches and diagnostics can remain.
 
-Neither system reports which application opened a link, so the foreground app stands in for it. LinkUnbound itself is never taken for the origin. On Windows the application is named by its executable (`slack`); on macOS a rule keeps its bundle identifier (`com.tinyspeck.slackmacgap`), which does not change with the system language, and the picker and Settings show its name. An app-scoped rule is only written when you tick "always open" on a link whose origin is known.
+To remove the remaining app data, choose another default browser, disable launch at login, quit LinkUnbound, uninstall it and remove the relevant data folder. Check for older copies and backups separately. **The macOS folder and the old Windows folder may also be used by another installation.** Check their contents before deleting anything. Browser history, clipboard history and provider logs have separate controls.
 
-What this means in practice:
+For corrections to this policy, [propose a change in the fork](https://github.com/WeslyG/LinkUnbound/edit/main/PRIVACY.md). Contributions are public. Keep private links, credentials, configuration files and logs out of them.
 
-- **Only the application's name and identifier are read.** Not its windows, not its title, not
-  its contents. The shell counts as an application like any other: a link
-  opened from a file on the desktop reports `explorer`, and whether that is
-  worth a rule is yours to decide, not ours. The picker names the rule that
-  decided every time one does.
-- **It is read at the moment a link arrives.** On macOS the resident also notes which
-  application was last brought to the front, in memory only, so a link that arrives while
-  nothing is in front still has an origin; on Windows it remembers the origin of the last
-  link for the same reason. Neither is written anywhere or kept past the session.
-- **It reaches the disk only if you ask it to.** The name is used in memory to
-  match rules and to label the picker. It is written to `rules.json` only when
-  you tick "always open" on a link whose origin is known.
+## Русская версия
 
-### Links From Other Applications
+[English](#linkunbound-weslyg-privacy-policy) · [Исходный код](https://github.com/WeslyG/LinkUnbound) · [История изменений](https://github.com/WeslyG/LinkUnbound/commits/main/PRIVACY.md)
 
-An application can hand LinkUnbound a link through its own address,
-`linkunbound://open?url=<link>`, even when LinkUnbound is not your default
-browser. Such a link is treated exactly like one you clicked:
+Политика относится к [форку WeslyG](https://github.com/WeslyG/LinkUnbound/releases), включая **WeslyG.LinkUnbound 2.1.1** для Windows и приложение для macOS. Для других сборок LinkUnbound она не действует.
 
-- **Nothing about it is kept** beyond what a click keeps — the address is held
-  in memory while it is routed, like any other.
-- **Nothing is sent back** to the application that sent it. It cannot learn
-  which browser opened the link, whether a rule decided, or what your rules are.
-- **Only web links are accepted.** A file, a script or anything else is dropped
-  before it is shown or opened.
+**LinkUnbound выбирает браузер на вашем компьютере.** В приложении нет учётных записей, аналитики, телеметрии и облачной синхронизации. Оно не отправляет разработчику открываемые ссылки, правила, список браузеров или журнал ошибок. За обновлениями приложение обращается к GitHub, а за списками доменов — к их источникам.
 
-### No History, an Error Log
+### Что происходит при открытии ссылки
 
-LinkUnbound keeps no history of the links it handles. An address you open is held in memory while
-it is routed and is written to disk only as part of a rule you asked it to remember.
+LinkUnbound получает адреса и пути к поддерживаемым локальным файлам, которые ему передаёт система или другая программа. Приложение не следит за вкладками и историей браузера. Если браузер сам обрабатывает переход по ссылке, LinkUnbound обычно его не видит.
 
-When something goes wrong — the rules file cannot be read, a browser will not start, a rule cannot
-be saved — it writes one line to `errors.log` in its data folder: the time in UTC, what failed and
-why. Before a line is written, an address with `://` is cut to its scheme, host and port; one
-without, such as `mailto:` or `www.`, is dropped whole; your user folder is written as `~`; and
-the account name in any other `Users` or `home` path is replaced by `…`. Only the latest 200 lines
-are kept.
+Приложение сверяет адрес с правилами и кешем списков на компьютере. Адрес получает браузер или профиль, который вы указали в правиле, выбрали вручную или назначили резервным. Дальше действуют настройки конфиденциальности самого браузера. Кнопка «Копировать» помещает адрес в системный буфер обмена. В системе могут быть включены история и синхронизация буфера.
 
-The log stays on your computer. It is stored in the app data folder as errors.log.
+Чтобы применить правило для конкретной программы, LinkUnbound определяет источник по активному приложению. В Windows используется имя исполняемого файла, в macOS — имя и идентификатор приложения. Такое определение иногда ошибается. В macOS LinkUnbound держит в памяти последнее активное приложение. При сохранении правила для программы её идентификатор попадает в правило.
 
-### Extracted Icons
+**Правило для точного адреса сохраняет URL целиком, включая параметры запроса.** В ссылке для входа или сброса пароля может быть секретный токен. Для таких адресов выбирайте правило для сайта или хоста. Историю переходов LinkUnbound не ведёт.
 
-Browser icons are extracted locally from installed browser executables and stored as image files. These are visual assets only.
+### Когда приложение выходит в сеть
 
-### Left by 1.x
+#### Списки доменов
 
-An upgrade from 1.x can leave `navigate.log` and `startup_crash.log` in the same folder. 2.x
-never writes or reads them; delete them whenever you like.
-
----
-
-## Where Is Everything Stored?
-
-All data is stored locally under your user profile.
-
-**Windows** — `%LOCALAPPDATA%\LinkUnbound\`:
-
-| Data     | Location                                    |
-| :------- | :------------------------------------------ |
-| Browsers | `%LOCALAPPDATA%\LinkUnbound\browsers.json`       |
-| Rules    | `%LOCALAPPDATA%\LinkUnbound\rules.json`          |
-| Settings | `%LOCALAPPDATA%\LinkUnbound\preferences.json`    |
-| Last update check | `%LOCALAPPDATA%\LinkUnbound\fork-update.json` (and `fork-updating.json` while one installs) |
-| Global shortcut held | `%LOCALAPPDATA%\LinkUnbound\shortcut` |
-| Error log | `%LOCALAPPDATA%\LinkUnbound\errors.log` (latest 200 lines, redacted) |
-| Lock files | `rules.lock`, `browsers.lock`, `preferences.lock`, empty |
-| Kept aside | `rules.1x.json`, `browsers.1x.json` (the 1.x files, kept once when upgrading), `preferences.unread.json` (a preferences file that could not be read) |
-| Icons    | `%LOCALAPPDATA%\LinkUnbound\icons\`              |
+- Если вставить домены текстом, список останется на компьютере. При проверке ссылки по списку, в том числе по условию «домен не входит в список», запрос к источнику не отправляется.
+- Готовые списки для России и Украины приложение получает из [itdoginfo/allow-domains](https://github.com/itdoginfo/allow-domains) через `raw.githubusercontent.com`. Для своего списка вы сами задаёте HTTPS-адрес.
+- При сохранении списка по URL приложение сразу скачивает его. Если при сохранении правила нет локальной копии списка, приложение запросит её. Обновление вручную тоже обращается к источнику. Эти действия доступны и при выключенном автообновлении.
+- **Автообновление списков по умолчанию выключено.** Его можно разрешить в разделе «Настройки → Приложение → Списки доменов». Пока включено применение правил по спискам, приложение обновляет устаревшие копии тех сетевых списков, которые используются в правилах. По умолчанию копия устаревает через 24 часа. Отключение этих настроек сохраняет файлы на диске.
+- Приложение запрашивает список по HTTPS и не следует перенаправлениям. Сервер видит путь и параметры запроса. **Не включайте секреты в URL списка.** Адрес также сохраняется на компьютере открытым текстом. Выбирайте источники, которым доверяете. От изменений списка зависит, какие ссылки попадут под правило.
 
-**macOS** — `~/Library/Application Support/LinkUnbound/`:
+#### Обновления приложения
 
-| Data     | Location                                                         |
-| :------- | :--------------------------------------------------------------- |
-| Browsers | `~/Library/Application Support/LinkUnbound/browsers.json`        |
-| Rules    | `~/Library/Application Support/LinkUnbound/rules.json`           |
-| Settings | `~/Library/Application Support/LinkUnbound/preferences.json`     |
-| Last update check | `~/Library/Application Support/LinkUnbound/fork-update.json` (and `fork-updating.json` while one installs) |
-| Global shortcut held | `~/Library/Application Support/LinkUnbound/shortcut` |
-| Error log | `~/Library/Application Support/LinkUnbound/errors.log` (latest 200 lines, redacted) |
-| Resident's socket | `~/Library/Application Support/LinkUnbound/shell.sock` |
-| Lock files | `rules.lock`, `browsers.lock`, `preferences.lock`, empty |
-| Kept aside | `rules.1x.json`, `browsers.1x.json` (the 1.x files, kept once when upgrading), `preferences.unread.json` (a preferences file that could not be read) |
-| Icons    | `~/Library/Application Support/LinkUnbound/icons/`               |
-| Previous default browser | `~/Library/Preferences/dev.rgdevment.linkunbound.plist` |
+Фоновая проверка включена по умолчанию. Вскоре после запуска и затем каждые шесть часов приложение проверяет, пора ли обращаться за обновлениями. После успешного запроса результат обычно используется 24 часа. Фоновую проверку можно отключить в разделе «Настройки → Приложение». При открытии настроек и пока окно открыто приложение по-прежнему может запросить обновления, если пришло время. Вручную проверить можно и раньше.
 
-On macOS, setting LinkUnbound as the default browser records which application held that role before (its bundle identifier, nothing else), so that "stop being the default" can hand the links back to it.
+Приложение запрашивает на GitHub [сведения о релизе](https://raw.githubusercontent.com/WeslyG/LinkUnbound/manifest/release-manifest.json) и указывает свою версию в заголовке `User-Agent`. Когда вы запускаете обновление, оно получает данные выбранного канала и установщик с серверов GitHub. По имени файла можно определить платформу и архитектуру процессора. Перед установкой приложение проверяет версию и подпись обновления.
 
-`preferences.json` holds your settings — theme, language, shortcut — and two marks that exist only so the app can ask you for a GitHub star once, at a sensible moment rather than on day one: the date you first opened the settings window, and whether you have already answered. They are read on that screen and nowhere else, they never leave your machine, and deleting the file resets them.
+GitHub и поставщики списков видят IP-адрес подключения, время запроса и HTTP-заголовки. Они хранят серверные журналы по своим правилам. Внешние ссылки из интерфейса, включая пробную ссылку на форк при первом запуске, открываются в браузере по вашему действию.
 
-These folders are protected by your operating system's user account permissions. Other users on the same computer cannot access them under normal conditions.
+### Хранение и удаление данных
 
----
+Обычная папка данных в Windows — `%LOCALAPPDATA%\LinkUnboundWeslyG`, в macOS — `~/Library/Application Support/LinkUnbound`. Доступ к файлам регулирует операционная система. Приложение не шифрует файлы настроек.
 
-## What LinkUnbound Does NOT Do
+| Файлы | Что в них хранится |
+| --- | --- |
+| `rules.json` | Условия правил, приложения-источники, браузеры и профили, приватный режим и выбор резервного браузера |
+| `browsers.json` и `icons/` | Имена браузеров, пути к программам, параметры запуска, названия и идентификаторы профилей, клавиши и значки. Для поиска браузеров приложение проверяет реестр Windows или установленные приложения macOS. Данные профилей поддерживаемых браузеров на Chromium читает из файла `Local State`. |
+| `domain-list-sources.json` и `domain-lists/` | Названия, идентификаторы и URL своих списков, локальные копии доменов и время изменения файлов для проверки актуальности |
+| `preferences.json` и `shortcut` | Настройки, состояние горячей клавиши, отметки о приветствии, новостях и предложении поставить звезду |
+| `picked` | Время последнего успешного открытия без самого адреса. Оно нужно для проверки пробной ссылки. |
+| `fork-update.json` и `fork-updating.json` | Сведения о проверке обновлений, канале, доступной версии и ходе установки |
+| `errors.log` | До 200 последних записей об ошибках. Приложение маскирует типовые пути к папкам пользователей, убирает путь и параметры распознанных веб-адресов. Имена хостов и детали ошибок могут остаться. |
 
-- Does not send data to any server.
-- Does not use cookies or tracking technologies.
-- Does not create user accounts or profiles.
-- Does not share data with third parties.
-- Does not use advertising or ad networks.
-- Does not monitor your browsing activity beyond processing each link.
-- Does not phone home — except the update checker described below.
+При обновлении ранней версии форка в Windows настройки и списки могут скопироваться из `%LOCALAPPDATA%\LinkUnbound`. Исходные файлы остаются на месте. Регистрацией браузера и автозапуском управляет операционная система. В macOS системные настройки могут хранить сведения о предыдущем обработчике ссылок и файлов.
 
----
+Отдельные правила и свои списки можно удалить в настройках. Если список используется, приложение попросит подтвердить удаление связанных правил. **Сброс очищает правила и сохранённые записи браузеров.** Настройки, источники списков, кеш и журнал ошибок могут остаться.
 
-## Network Requests
+Чтобы удалить оставшиеся данные, выберите другой браузер по умолчанию, отключите автозапуск, завершите работу LinkUnbound, удалите приложение и его папку данных. Отдельно проверьте старые и резервные копии. **Папку в macOS и старую папку в Windows может использовать другая установка LinkUnbound.** Проверьте их содержимое перед удалением. Историей браузера, буфером обмена и журналами внешних сервисов нужно управлять отдельно.
 
-LinkUnbound makes **one type of network request**:
-
-### Update Checker
-
-| Detail        | Value                                                                    |
-| :------------ | :----------------------------------------------------------------------- |
-| **Purpose**   | Check if a newer version of LinkUnbound is available                     |
-| **URL**       | `https://raw.githubusercontent.com/WeslyG/LinkUnbound/manifest/release-manifest.json` |
-| **Method**    | GET (read-only)                                                          |
-| **Data sent** | Standard HTTP headers, including the app version in User-Agent — no links, rules or browser data                                |
-| **Frequency** | At most once every 24 hours; asked for 20 seconds after the resident starts and every six hours after, and whenever the settings window opens |
-| **Timeout**   | 5 seconds                                                                |
-| **On failure**| Silent — the app continues working normally                              |
-
-The resident that sits in the tray does not make the request itself: every six
-hours it starts the settings binary with no window to ask on its behalf, and
-that copy exits when it has written down the answer. The background check has a
-switch under **Application** in Settings; off, the feed is only read when the
-settings window is open.
-
-**Important:**
-
-- This request is **read-only** — it only downloads a small JSON response containing the latest version number. No data is ever uploaded.
-- **No URLs, no rules, no browser information, no personal data** is ever sent.
-- If an update is found, a strip appears atop the picker and a line under **About** in Settings. When you press Update, the installer is downloaded and run. Nothing is downloaded or installed without that press.
-- The app works fully offline if the request fails or is blocked.
-
-### Taking an update
-
-Pressing Update downloads the installer from the releases page and runs it.
-LinkUnbound makes that request itself; nothing is downloaded or installed
-without the press. The installer is verified against a signature key built into
-the copy you are running before a single byte of it is executed, and the address
-it comes from has to be the release of the version you were offered. On a Mac
-the installer asked for is the one built for its chip, so the name of that
-download says whether the machine is Apple Silicon or Intel — as a download
-made by hand from the releases page would.
-
-A copy installed from the Microsoft Store takes its update from the Store
-instead. To name the version on its way, it reads the Store's public listing of
-LinkUnbound at `displaycatalog.mp.microsoft.com`, asked with a fixed market and
-language so the request says nothing about you. Only when that listing cannot
-be read does it read the feed above. Nothing is installed from either: only the
-Store installs it. A copy installed with Homebrew updates
-itself the same way as a downloaded one; `brew upgrade` works as well. A copy
-installed with winget came from the same releases page and updates itself the
-same way too.
-
----
-
-## Microsoft Store Distribution
-
-LinkUnbound is available through the Microsoft Store. The Store version:
-
-- **Follows the same privacy principles** as the standalone version.
-- **Asks the Store about updates**, and reads the Store's public listing of LinkUnbound to name the version on its way: a release reaches the Store when its certification lets it through, which is not when it reaches everyone else. The feed above only stands in when that listing cannot be read.
-- **Uses MSIX packaging** — installs and uninstalls cleanly with standard Windows mechanisms.
-- **Microsoft Store policies** apply to distribution, but LinkUnbound itself does not share any data with Microsoft beyond what the Store platform requires for installation and updates.
-
-For Microsoft's own privacy practices, refer to [Microsoft's Privacy Statement](https://privacy.microsoft.com/privacystatement).
-
----
-
-## Data Deletion
-
-### In-App
-
-Settings → **Maintenance** tab provides:
-
-- **Reset configuration** — clears all browsers, rules, and icons, then re-scans installed browsers.
-- **Unregister** — removes LinkUnbound's browser registration from the system: the registry entries on Windows, `linkunbound://` included; on macOS, hands `http`, `https` and the web document types back to the application that held them before (Safari when none is remembered).
-
-### Complete Removal
-
-**Windows:**
-
-1. Uninstall LinkUnbound (via Settings → Apps, the standalone uninstaller, or `winget uninstall rgdevment.LinkUnbound`).
-2. Delete the data folder: `%LOCALAPPDATA%\LinkUnbound\` (and the legacy `%APPDATA%\LinkUnbound\` if present from older versions)
-
-**macOS:**
-
-1. Drag `LinkUnbound.app` from `/Applications` to the Trash (or `brew uninstall --cask linkunbound`). The `linkunbound://` address goes with the app: macOS reads it from the app itself.
-2. Delete the data folder: `~/Library/Application Support/LinkUnbound/`
-3. Optional: remove preferences (`~/Library/Preferences/dev.rgdevment.linkunbound.plist`, and `com.rgdevment.linkunbound.plist` left by 1.x), saved app state under `~/Library/Saved Application State/`, and the login item under System Settings → General → Login Items if one was enabled.
-
-After these steps, no LinkUnbound data remains on your system.
-
----
-
-## Children's Privacy
-
-LinkUnbound does not collect personal information from anyone, including children under 13. The application has no accounts, no registration, and no data transmission.
-
----
-
-## Open Source Transparency
-
-The best privacy policy is one you can verify. LinkUnbound is **100% open source** under the [GNU General Public License v3.0](LICENSE):
-
-- **Full source code:** [github.com/rgdevment/LinkUnbound](https://github.com/rgdevment/LinkUnbound)
-- **Audit the code yourself** — every network request, every file write, every registry read.
-- **Report concerns** — [open an issue](https://github.com/rgdevment/LinkUnbound/issues) or [email](mailto:github@apirest.cl).
-
-See our [Security Policy](SECURITY.md) for responsible disclosure guidelines.
-
----
-
-## Changes to This Policy
-
-If this privacy policy changes, the changes will be:
-
-- Committed to the public repository with a clear commit message.
-- Reflected in the "Last updated" date above.
-- Documented in the release notes.
-
-Since LinkUnbound is open source, any change to privacy behavior would also be visible as a code change before it reaches you.
-
----
-
-## Contact
-
-- **Email:** [github@apirest.cl](mailto:github@apirest.cl)
-- **GitHub Discussions:** [github.com/rgdevment/LinkUnbound/discussions](https://github.com/rgdevment/LinkUnbound/discussions)
-- **Issues:** [github.com/rgdevment/LinkUnbound/issues](https://github.com/rgdevment/LinkUnbound/issues)
+[Предложить исправление политики можно в форке](https://github.com/WeslyG/LinkUnbound/edit/main/PRIVACY.md). Предложения публичны. Не прикладывайте личные ссылки, пароли, файлы настроек или журналы.

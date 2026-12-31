@@ -2,9 +2,9 @@
 
 ## Security Matters
 
-**LinkUnbound** intercepts every link you click on your system and decides which browser opens it. That's a sensitive position — I take it seriously.
+**LinkUnbound (WeslyG)** routes links that the system or another application passes to it. A browser can handle navigation internally without involving LinkUnbound.
 
-This is a personal open source project, not a company product. Security here is built on transparency: the code is public, the policies are clear, and researchers are treated as partners.
+The [fork's privacy policy](PRIVACY.md) covers what the app reads, saves and sends. The support commitments and reporting contacts in the sections starting with **Supported Versions** below belong to the original project. Do not send private data from this fork to those contacts.
 
 ---
 
@@ -12,22 +12,22 @@ This is a personal open source project, not a company product. Security here is 
 
 ### Privacy by Design
 
-- **100% Local** — Your browser list, domain rules, and configuration never leave your machine. No cloud, no sync, no servers.
-- **No Tracking** — No telemetry, no analytics, no usage data collection of any kind.
-- **No Data Collection** — LinkUnbound stores only what it needs to work: browser paths, rules and preferences. Nothing else, and no history of the links it handles; its error log keeps no address beyond the host and stays on the machine.
+- **Local routing** — LinkUnbound matches URLs against rules and cached lists on your device and hands the destination to the chosen browser.
+- **No telemetry** — The app does not upload your rules, browser list or diagnostics to the maintainer.
+- **Sensitive addresses** — Exact-address rules and custom list URLs can include private query parameters. Keep secrets out of both.
 
 ### Security Practices
 
 - **Local JSON Storage** — Configuration is stored as plain JSON files in your user profile. No database, no network storage.
-- **Minimal Permissions** — LinkUnbound reads the Windows registry to detect installed browsers and writes only its own browser registration and its own `linkunbound://` scheme, under the current user. It never writes the default-browser choice itself; Windows and macOS keep that for the person.
+- **System integration** — On Windows the fork reads browser registrations and registers its own browser and `linkunbound-weslyg://` scheme for the current user. The OS manages the default browser choice and login items.
 - **Open Source** — Every line of code is public under GPLv3. You can inspect, audit, and verify everything.
 - **Dependency Updates** — Dependencies are regularly updated to patch known vulnerabilities.
 - **Code Reviews** — All contributions go through review before merging.
-- **No Link History** — Links are routed in memory and never kept. The only addresses written to disk are the exact-address rules you ask it to remember. The local error log cuts any address down to its host, or drops it when it has none, and never leaves the machine on its own.
+- **Local diagnostics** — The app keeps no browsing history. It records the time of the last successful opening and keeps up to 200 error entries. Hostnames and diagnostic details can remain after redaction.
 
 ### Links From Other Applications
 
-LinkUnbound answers for its own scheme, `linkunbound://open?url=<link>`, so an application can send it a link without LinkUnbound being the default browser. Any program on the machine, and any web page that gets the browser to follow it, can open that address, so it is treated as untrusted input:
+The fork registers `linkunbound-weslyg://open?url=<link>` on Windows and `linkunbound://open?url=<link>` on macOS. An app can use that address even when LinkUnbound is not the default browser. LinkUnbound treats these requests as untrusted input.
 
 - **One shape only** — the host must be `open` (in any case), with exactly one `url` parameter and no fragment. Any other spelling is dropped quietly: no window opens for it.
 - **No hidden characters** — a link carrying tabs, line breaks, control characters or surrounding spaces is refused instead of cleaned up, and the one handed on is the link as the URL parser reads it, not the text that was sent.
@@ -39,7 +39,9 @@ The scheme is registered with the rest of the browser registration and removed w
 
 ### Network Requests
 
-LinkUnbound makes exactly **one type of network request** on its own: a read-only GET to the release feed the project publishes (`https://raw.githubusercontent.com/rgdevment/LinkUnbound/manifest/release-manifest.json`, and the channel file it names) to check for updates. No user data is sent, and the app works fully offline. Pressing **Update** then downloads the installer from this repository's releases page and verifies its signature against the key built into the app before running it; a Microsoft Store copy asks the Store instead.
+The app checks the [WeslyG release feed](https://raw.githubusercontent.com/WeslyG/LinkUnbound/manifest/release-manifest.json). Choosing **Update** downloads the installer from the fork's releases. The updater verifies its version and signature before installation.
+
+Remote domain lists are downloaded over HTTPS when you save a URL source, request a refresh or save a rule that needs a missing list. Scheduled refresh is optional and off by default. List publishers receive the list request. The app checks each destination against the local copy. See [network requests and controls](PRIVACY.md#when-the-app-makes-network-requests).
 
 ---
 
