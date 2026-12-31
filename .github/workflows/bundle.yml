@@ -34,15 +34,30 @@ jobs:
   # `paths` on the trigger leaves a required check unreported for good; a skipped job counts as met.
   changes:
     name: what the branch touched
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      verified: ${{ steps.pr.outputs.verified_run }}
       packaging: ${{ steps.look.outputs.packaging }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - id: pr
+        name: Check for identical tested code
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+        run: node .github/scripts/verified-pr.mjs bundle
+      - name: PR checkout matches the branch tree
+        if: github.event_name == 'pull_request' && steps.pr.outputs.same_tree == 'true'
+        run: git rev-parse 'HEAD^{tree}'
 
       - id: look
         env:
@@ -52,7 +67,7 @@ jobs:
   nsis:
     name: the installer builds
     needs: changes
-    if: needs.changes.outputs.packaging == 'true'
+    if: needs.changes.outputs.packaging == 'true' && needs.changes.outputs.verified == ''
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -116,7 +131,7 @@ jobs:
   macos:
     name: the bundle builds
     needs: changes
-    if: needs.changes.outputs.packaging == 'true'
+    if: needs.changes.outputs.packaging == 'true' && needs.changes.outputs.verified == ''
     runs-on: macos-latest
     timeout-minutes: 60
     env:
