@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Profiler } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Speaking } from "../i18n";
 import News from "./News";
@@ -117,13 +118,22 @@ describe("the news keeps the keyboard", () => {
   });
 
   it("cycles Tab between its own buttons", async () => {
+    let initialFocus: Element | null | undefined;
     render(
       <>
         <button type="button">behind</button>
-        <News />
+        <Profiler
+          id="news"
+          onRender={() => {
+            if (screen.queryByRole("dialog")) initialFocus ??= document.activeElement;
+          }}
+        >
+          <News />
+        </Profiler>
       </>,
     );
     const ok = await screen.findByRole("button", { name: "Entendido" });
+    expect(initialFocus).toBe(ok);
     expect(ok).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Ver todas las versiones" })).toHaveFocus();
