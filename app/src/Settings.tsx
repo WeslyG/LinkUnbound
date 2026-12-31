@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Key, type Language, Speaking, spoken, useSpoken, useWords } from "./i18n";
 import { platform } from "./platform";
+import { REPO } from "./project";
 import { saidPlainly } from "./refusal";
 import About from "./settings/About";
 import Application from "./settings/Application";
@@ -21,7 +22,7 @@ type Noticed = { prefs: { edge_warning_dismissed: boolean } & Record<string, unk
 
 type Legacy = { path: string; version: string | null };
 
-const RELEASES = "https://github.com/WeslyG/LinkUnbound/releases/latest";
+const RELEASES = `${REPO}/releases/latest`;
 
 type Remedy = { label: Key; note?: Key } & { command: string; args?: Record<string, unknown> };
 

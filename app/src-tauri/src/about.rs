@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use crate::{HERE, shop, store, update};
 
+pub const REPOSITORY: &str = include_str!("../../repository.txt").trim_ascii();
 const NOTICES: &str = include_str!("../../../THIRD-PARTY-BUNDLED.md");
 const LICENCES: &str = include_str!("../../../THIRD-PARTY-LICENSES.md");
 
@@ -24,7 +25,7 @@ pub fn about() -> Build {
     Build {
         version: HERE,
         license: "GPL-3.0-only",
-        repository: "https://github.com/WeslyG/LinkUnbound",
+        repository: REPOSITORY,
         candidates: update::tracking(HERE, kept.candidates),
         candidates_apply: !store_copy,
         kept_by_the_store: store_copy,

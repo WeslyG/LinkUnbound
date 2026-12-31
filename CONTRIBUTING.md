@@ -1,49 +1,26 @@
-# Contributing to LinkUnbound
+# Contributing to LinkUnbound (WeslyG)
 
-Thank you for considering contributing to **LinkUnbound**. Whether it's your first open source contribution or you're experienced — everyone is welcome.
-
----
-
-## Philosophy
-
-**LinkUnbound** is a personal project shared with the community. It was created by a single developer ([@rgdevment](https://github.com/rgdevment)) to solve a daily frustration: choosing which browser opens a link shouldn't require a computer science degree.
-
-There is no premium version and no feature is ever held back: what you install is the whole application. LinkUnbound is free software, built for and shared with the community.
-
-It is also dual licensed. Anyone who wants to redistribute it inside a product of their own needs [separate terms](COMMERCIAL.md) — that is what funds the time spent on it, and it never comes at the expense of the free edition.
-
-We believe in:
-
-- **Simplicity** — Features that matter, no bloat.
-- **Privacy first** — Your data stays local, always.
-- **Performance** — Lightweight and fast. The picker should feel instant.
-- **Collaboration** — We build together.
-
----
+This guide is for [WeslyG/LinkUnbound](https://github.com/WeslyG/LinkUnbound), a fork of [rgdevment/LinkUnbound](https://github.com/rgdevment/LinkUnbound). Send changes for this fork to `main` here. See the [privacy policy](PRIVACY.md) for how routing, local storage and network requests work.
 
 ## How Can I Contribute?
 
 ### Share Feedback
 
 - **Use the app** — The most valuable feedback comes from real users.
-- **Report issues** — If something doesn't work, [let us know](https://github.com/rgdevment/LinkUnbound/issues).
-- **Suggest improvements** — Have an idea? [Open an issue](https://github.com/rgdevment/LinkUnbound/issues/new).
+- **Report issues** — If something doesn't work, [let us know](https://github.com/WeslyG/LinkUnbound/issues).
+- **Suggest improvements** — Have an idea? [Open an issue](https://github.com/WeslyG/LinkUnbound/issues/new).
 
 ### Report Bugs
 
-1. Search [existing issues](https://github.com/rgdevment/LinkUnbound/issues) first.
-2. If it's new, open an issue with:
-   - Clear description of the problem
-   - Steps to reproduce
-   - LinkUnbound version and OS version (Windows 10/11 or macOS)
-   - Screenshots if applicable
+For security or privacy concerns, follow the [security policy](SECURITY.md). Keep sensitive details out of public issues.
+
+1. Search [existing issues](https://github.com/WeslyG/LinkUnbound/issues).
+2. For a new issue, include a short description, steps to reproduce, the LinkUnbound version and your OS version. Use example domains and redact private details from screenshots.
 
 ### Contribute Code
 
 1. **Fork** the repository.
-2. **Choose the base branch:**
-   - `main` — active development. The 2.x line lands here.
-   - `v1-stable` — the frozen 1.4.x line. Security and crash fixes only, no new features.
+2. Start from the current `main` branch of this fork.
 3. **Create a branch** from it, named `kind/what` (`git checkout -b feat/my-improvement`).
 4. **Make your changes** following the style guide below.
 5. **Run checks:**
@@ -59,7 +36,7 @@ We believe in:
 
 ### Translate
 
-LinkUnbound supports English and Spanish. Help bring it to more languages — see the [localization section](#adding-a-translation) below.
+LinkUnbound supports English, Russian and Spanish. See [Adding a translation](#adding-a-translation) to help bring it to more languages.
 
 ### Improve Documentation
 
@@ -69,12 +46,14 @@ Found something confusing? Missing information? PRs welcome.
 
 ## Architecture
 
-Two binaries, one package:
+The application ships two binaries.
 
-- `linkunbound-shell` → the resident: tray or menu bar, the picker, the notice; Windows and macOS run it for every link, and a second copy hands its link to the one already running and exits
-- `linkunbound-settings` → the settings window, opened on demand, and the errands the resident sends it on with no window (`--look` asks the feed, `--update` installs)
+- `linkunbound-shell` runs the tray or menu bar, picker and notifications. When the OS hands a link to a second instance, it forwards the link to the running one.
+- `linkunbound-settings` opens the settings window. It can also check for updates, install an update or refresh domain lists in the background.
 
-**Windows.** A named pipe of the user's own (`linkunbound-<user>.sock`) links second instances to the resident, and holding its name is what keeps a second resident from starting. The installer writes the app's own ProgId, `RegisteredApplications` and `StartMenuInternet` keys, and the `linkunbound` URL scheme other applications send links through; the settings window re-points them when the install moves and never recreates what the person took away; Windows itself owns the final choice through `UserChoice`, which no application may write, and which outlives an uninstall: a `UserChoice` naming our ProgId counts as ours only while that class still exists.
+On Windows these executables are named `linkunbound-weslyg-shell.exe` and `linkunbound-weslyg-settings.exe`.
+
+**Windows.** A named pipe connects new instances to the resident process. The installer registers the fork as `LinkUnbound (WeslyG)` with ProgID `LinkUnboundWeslyGURL` and the `linkunbound-weslyg://` scheme. Windows lets the user choose the default browser. The fork stores settings under `%LOCALAPPDATA%\LinkUnboundWeslyG`.
 
 **macOS.** The bundle's `CFBundleExecutable` is the resident, so Launch Services starts it — or talks to the running copy — for every link. Nothing arrives on the command line: links, documents, launches and reopens come in as Apple Events (`GURL`, `odoc`, `oapp`, `rapp`) — `linkunbound://` among the links, declared in `Info.plist` beside `http` and `https` — and the launch event says whether the session started the app as a login item, which is what keeps the settings window closed at sign-in. A Unix socket under `~/Library/Application Support/LinkUnbound/` carries links handed over from a terminal. Default-browser registration goes through `NSWorkspace.setDefaultApplication` for `http`, `https` and the web document types, which the system confirms with its own prompt; the browser that held the links before is remembered and gets them back on unregistering. Login items use `SMAppService`. A browser is started through `open` either way — plainly for a bare link, as an instance of its own when a private window or a profile rides along — so Launch Services starts it and it answers for its own permissions rather than for LinkUnbound's. The web document types are declared as an alternate opener: double-clicking an `.html` keeps opening wherever it did until the person chooses. The app runs as `LSUIElement`, so it lives in the menu bar instead of the Dock, and the picker floats above every Space, full-screen apps included.
 
@@ -115,8 +94,8 @@ LinkUnbound/
   appears anywhere else.
 - The resident never writes the registry or Launch Services. Registration is
   the installer's and the settings window's.
-- Every refusal the settings backend returns is a catalogue key, and a test
-  fails when a key has no sentence in both languages.
+- The settings backend returns catalogue keys for errors. Provide a message
+  for each key in all three languages.
 - Four consecutive comment lines are prose and fail the build.
 
 ---
@@ -126,7 +105,7 @@ LinkUnbound/
 ### Requirements
 
 - [Rust](https://rustup.rs) stable, with `rustfmt` and `clippy`
-- [Node.js](https://nodejs.org) 22 or newer
+- [Node.js](https://nodejs.org) current LTS, as selected by [`.nvmrc`](.nvmrc)
 - For Windows builds: Windows 10/11, Visual Studio 2022 (Desktop development
   with C++) and the WebView2 runtime, which ships with Windows 11
 - For macOS builds: macOS 13 (Ventura) or newer with Xcode 15+
@@ -134,7 +113,7 @@ LinkUnbound/
 ### Getting Started
 
 ```sh
-git clone https://github.com/rgdevment/LinkUnbound.git
+git clone https://github.com/WeslyG/LinkUnbound.git
 cd LinkUnbound
 npm ci
 npm ci --prefix app
@@ -233,76 +212,13 @@ Spanish a person reads may not use.
 
 ## Adding a Translation
 
-The interface ships in English and Spanish, with automatic detection and an
-override under **Application** in Settings. The words live in two catalogues,
-one per side of the app:
+The interface supports English, Russian and Spanish. Settings → Application lets users select a language or follow the system language. Unsupported system languages fall back to English.
 
-- `crates/linkunbound-core/src/i18n.rs` — what the resident shows: the
-  picker, the notice, the tray, the update strip. Each key carries its Spanish
-  and English text side by side.
-- `app/src/i18n.ts` — the settings window. One object per language with the
-  same keys; a test fails when a key is missing from either.
+- The picker, tray, notices and update strip use `crates/linkunbound-core/src/i18n.rs`.
+- Settings and the welcome screen use `app/src/i18n.ts` and `app/src/i18n.ru.ts`. Keep the same keys and placeholders in all three languages.
 
-To add a language, add its column to both catalogues, teach
-`Language::of_tag` (Rust) and `spoken` (TypeScript) the locale tag, and open a
-pull request. Neutral register, no regional variants: the Spanish is written
-for every Spanish speaker at once.
+When adding a language, update both catalogues, the language selector and the locale mapping in Rust and TypeScript. Run the translation tests before submitting a pull request.
 
----
+## License and contributions
 
-## License and Rights
-
-LinkUnbound is released under the **GNU General Public License v3.0
-(GPL-3.0)** and offered under separate [commercial terms](COMMERCIAL.md) to
-organisations that cannot comply with it. Your contributions are licensed the
-same way.
-
-### Contributor License Agreement
-
-Because of that dual model, every contributor signs a one-time
-[CLA](CLA.md) before their code can be merged. Offering commercial terms
-requires the right to license the whole codebase that way, and that right has
-to come from each author explicitly.
-
-**You keep the copyright on your work.** The CLA is a licence you grant, not a
-transfer of ownership.
-
-The first time you open a Pull Request, a bot asks you to sign. Reply on that
-Pull Request with exactly:
-
-```text
-I have read the CLA Document and I hereby sign the CLA
-```
-
-That is it — every later Pull Request from the same account is covered.
-
-**Please leave tool co-authorship out of your commits.** Assistants are welcome
-here — this project is built with them — but the credit line is for people. If
-your editor adds a trailer naming one, drop it before you push. It changes
-nothing about what you are allowed to submit; section 4 of the CLA already puts
-the responsibility for generated code on you, whichever tool helped write it.
-
-**In return, the project commits that:**
-
-- The community edition stays available under the GPL-3.0.
-- Your contribution is never removed from the open source project to make it
-  exclusive to a commercial edition.
-- Your authorship is preserved; history is not rewritten to erase it.
-- No release already published is ever retroactively withdrawn.
-
-Read [CLA.md](CLA.md) for the full text — it is short, and worth the two
-minutes before you sign it.
-
-If you would rather not sign, you can still use LinkUnbound, report bugs,
-request features, discuss design, and fork the project under the GPL-3.0.
-Only merging code into this repository requires the agreement.
-
----
-
-## Questions?
-
-- **GitHub Discussions** — For general questions and conversations.
-- **Issues** — For specific bugs and suggestions.
-- **Email** — [github@apirest.cl](mailto:github@apirest.cl) for sensitive matters.
-
-There are no stupid questions. If you have doubts, ask.
+See [LICENSE](LICENSE) for the software license. The [CLA](CLA.md) and [commercial terms](COMMERCIAL.md) describe the original project. The upstream CLA workflow is disabled in this fork.

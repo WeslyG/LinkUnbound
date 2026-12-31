@@ -59,6 +59,18 @@ describe("application settings", () => {
     answers();
   });
 
+  it("explains the download before saving a remote list even with auto-refresh off", async () => {
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Añadir lista" }));
+    const source = screen.getByRole("combobox", { name: "Tipo de fuente" });
+    await userEvent.selectOptions(source, "url");
+    const input = screen.getByRole("textbox", { name: "URL HTTPS directa" });
+    expect(input).toHaveAccessibleDescription(/descarga.*guardar/i);
+    expect(input).toHaveAccessibleDescription(/sin cifrar/i);
+    await userEvent.selectOptions(source, "text");
+    expect(screen.queryByText(/sin cifrar/i)).toBeNull();
+  });
+
   it("lets the user choose an interval before permitting background list downloads", async () => {
     const otherwise = invoke.getMockImplementation();
     let prefs = PREFS;

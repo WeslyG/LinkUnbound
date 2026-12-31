@@ -29,11 +29,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "rgdevment",
+    "publisher": "WeslyG",
     "copyright": "Copyright \u00a9 2026 rgdevment",
     "category": "Utility",
     "shortDescription": "Choose which browser opens every link",
-    "longDescription": "LinkUnbound puts itself between a link and your browsers, so every link opens where you want it. Rules remember the choices you make, and everything stays on your machine: no account, no telemetry, no server.",
+    "longDescription": "LinkUnbound routes links using local rules, a fallback browser or a picker. It checks GitHub for app updates and downloads domain lists from the sources you choose. No account or telemetry.",
     "licenseFile": "../../LICENSE",
     "windows": {
       "nsis": {

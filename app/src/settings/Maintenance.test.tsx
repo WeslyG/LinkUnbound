@@ -31,7 +31,10 @@ describe("maintenance", () => {
   it("wipes the configuration once confirmed", async () => {
     render(<Maintenance />);
     await userEvent.click(screen.getByRole("button", { name: "Restablecer" }));
-    const ask = await screen.findByRole("alertdialog", { name: "Restablecer la configuración" });
+    const ask = await screen.findByRole("alertdialog", {
+      name: "Restablecer reglas y navegadores",
+    });
+    expect(ask).toHaveTextContent(/listas de dominios/i);
     await userEvent.click(within(ask).getByRole("button", { name: "Restablecer" }));
     expect(invoke).toHaveBeenCalledWith("maintenance_reset", {});
   });

@@ -67,8 +67,8 @@ const ES = {
   welcomeFinish: "Terminar",
   welcomeHelloTitle: "Tú eliges dónde se abre cada enlace",
   welcomeHelloBody:
-    "Cuando hagas clic en un enlace en cualquier aplicación, LinkBear te preguntará en qué navegador o perfil abrirlo. Te lo dejamos listo en dos pasos.",
-  welcomePillLocal: "Todo queda en tu equipo",
+    "LinkUnbound usa tus reglas para abrir enlaces en el navegador o perfil que elijas. Para los demás enlaces puedes elegir un navegador de reserva o decidir cada vez.",
+  welcomePillLocal: "Reglas locales",
   welcomePillAccount: "Sin cuenta",
   welcomePillBrowsers: "Tus navegadores siguen igual",
   welcomeLinkOver: "El paso importante",
@@ -85,14 +85,14 @@ const ES = {
   welcomeLinkDone: "¡Listo! LinkUnbound ya recibe tus enlaces",
   welcomeLinkDoneNote: "Seguimos en un momento…",
   welcomeTryOver: "Pruébalo",
-  welcomeTryTitle: "Así se ve cada vez que abras un enlace",
+  welcomeTryTitle: "Prueba cómo se abren los enlaces",
   welcomeTryBody:
-    "Presiona el enlace de abajo. LinkBear aparecerá y te preguntará en qué navegador abrirlo: elige uno con un clic o con su tecla.",
+    "Haz clic en el enlace. LinkUnbound aplicará tus reglas o usará el navegador de reserva. Si no hay ninguno, te pedirá que elijas.",
   welcomeTryNotYet:
     "Como LinkUnbound todavía no recibe los enlaces, este se abrirá en tu navegador de siempre.",
-  welcomeTryWaiting: "Esperando a que elijas un navegador…",
-  welcomeTryDone: "¡Eso es! Se abrió en el navegador que elegiste",
-  welcomeTryDoneNote: "También puedes abrir LinkBear cuando quieras con {}.",
+  welcomeTryWaiting: "Esperando a que se abra el enlace…",
+  welcomeTryDone: "¡Eso es! El enlace se abrió correctamente",
+  welcomeTryDoneNote: "Puedes abrir los ajustes de LinkUnbound con {}.",
 
   kindAny: "Cualquiera",
   updateManualFork: "Abre las versiones del fork para instalar la actualización manualmente.",
@@ -117,6 +117,8 @@ const ES = {
   domainListSourceType: "Tipo de fuente",
   domainListText: "Texto local",
   domainListUrl: "URL HTTPS directa",
+  domainListUrlNote:
+    "La lista se descarga al guardar, incluso si desactivas las actualizaciones automáticas. La URL se guarda sin cifrar. Evita enlaces con contraseñas o tokens.",
   domainListValidating: "Validando…",
   domainListFormat:
     "TXT UTF-8, un dominio por línea. Una entrada como example.org incluye sus subdominios. .example.org solo incluye los subdominios. # inicia un comentario. Máximo 2 MiB.",
@@ -289,7 +291,8 @@ const ES = {
   shortcutNone: "Sin atajo",
   appUpdates: "Actualizaciones",
   looksTitle: "Buscar versiones nuevas en segundo plano",
-  looksNote: "Cada seis horas, sin abrir esta ventana; el selector avisa cuando hay una",
+  looksNote:
+    "Normalmente se consulta GitHub una vez al día. Con esta opción desactivada, aún se pueden buscar actualizaciones al abrir los ajustes o mientras estén abiertos.",
   appRule: "Cuando una regla decide",
   notifyTitle: "Avisar cuando una regla abre sin preguntar",
   notifyNote: "Un aviso breve, con la opción de deshacer",
@@ -301,11 +304,11 @@ const ES = {
   rescanBody:
     "Se vuelve a leer el registro y los navegadores detectados que hayas ocultado se mostrarán de nuevo. Se conservan los nombres, argumentos, iconos y el orden que les diste, y los navegadores que añadiste a mano.",
   careScratch: "Empezar de cero",
-  resetTitle: "Restablecer la configuración",
-  resetNote: "Borra todas las reglas y todos los navegadores",
+  resetTitle: "Restablecer reglas y navegadores",
+  resetNote: "Borra las reglas y los navegadores guardados en LinkUnbound",
   resetGo: "Restablecer",
   resetBody:
-    "Se borran todas las reglas y todos los navegadores, incluidos los que añadiste. No se puede deshacer.",
+    "Se borrarán las reglas y los navegadores guardados en LinkUnbound. Las preferencias, las listas de dominios y la caché se conservarán. No se puede deshacer.",
   unregisterTitle: "Quitar LinkUnbound de Windows",
   unregisterNote: "Deja de ofrecerse como navegador en la lista del sistema",
   unregisterGo: "Quitar",
@@ -387,12 +390,12 @@ const ES = {
   updateOpenShop: "Abrir Microsoft Store",
   updateUnanswered: "Microsoft Store no respondió; vuelve a intentarlo en un rato",
   aboutWhat:
-    "Cuando abres un enlace, LinkUnbound te pregunta en qué navegador quieres que se abra. Y si siempre respondes lo mismo, deja de preguntar.",
+    "LinkUnbound aplica tus reglas a los enlaces que recibe. Para los demás puedes elegir un navegador de reserva o decidir cada vez.",
   aboutPrivacy:
-    "Sin cuenta, sin publicidad, sin telemetría, sin servidor. Los enlaces que abres no salen de este equipo.",
+    "Las reglas se aplican en tu equipo. LinkUnbound consulta GitHub para buscar actualizaciones y descarga listas de dominios de las fuentes que elijas.",
   aboutStar: "Dar una estrella en GitHub",
   aboutRate: "Valorar en la Store",
-  badgeLocal: "Tus datos, tuyos",
+  badgeLocal: "Reglas locales",
   badgeOpen: "Código abierto",
   badgeFree: "Gratis",
   badgeQuiet: "Sin telemetría",
@@ -491,8 +494,8 @@ const EN: Record<Key, string> = {
   welcomeFinish: "Finish",
   welcomeHelloTitle: "You choose where every link opens",
   welcomeHelloBody:
-    "When you click a link in any application, LinkBear will ask which browser or profile should open it. We will set it up in two steps.",
-  welcomePillLocal: "Everything stays on your computer",
+    "LinkUnbound uses your rules to open links in the browser or profile you choose. For other links, set a fallback browser or choose each time.",
+  welcomePillLocal: "Local rules",
   welcomePillAccount: "No account",
   welcomePillBrowsers: "Your browsers stay as they are",
   welcomeLinkOver: "The important step",
@@ -509,14 +512,14 @@ const EN: Record<Key, string> = {
   welcomeLinkDone: "All set! LinkUnbound now gets your links",
   welcomeLinkDoneNote: "Carrying on in a moment…",
   welcomeTryOver: "Try it",
-  welcomeTryTitle: "This is what you will see every time you open a link",
+  welcomeTryTitle: "Test how links open",
   welcomeTryBody:
-    "Press the link below. LinkBear will show up and ask which browser should open it: pick one with a click or with its key.",
+    "Click the link below. LinkUnbound uses a matching rule or your fallback browser. If neither applies, you choose the browser.",
   welcomeTryNotYet:
     "As LinkUnbound is not getting links yet, this one will open in your usual browser.",
-  welcomeTryWaiting: "Waiting for you to pick a browser…",
-  welcomeTryDone: "That's it! It opened in the browser you picked",
-  welcomeTryDoneNote: "You can also bring up LinkBear any time with {}.",
+  welcomeTryWaiting: "Waiting for the link to open…",
+  welcomeTryDone: "The link opened successfully",
+  welcomeTryDoneNote: "Press {} to open LinkUnbound settings.",
 
   kindAny: "Anything",
   updateManualFork: "Open the fork’s releases to install the update manually.",
@@ -541,6 +544,8 @@ const EN: Record<Key, string> = {
   domainListSourceType: "Source type",
   domainListText: "Local text",
   domainListUrl: "Direct HTTPS URL",
+  domainListUrlNote:
+    "Saving downloads the list even when auto-refresh is off. The URL is stored as plain text. Avoid links containing passwords or tokens.",
   domainListValidating: "Validating…",
   domainListFormat:
     "UTF-8 text, one domain per line. example.org includes its subdomains. .example.org matches subdomains only. # starts a comment. Maximum 2 MiB.",
@@ -711,7 +716,8 @@ const EN: Record<Key, string> = {
   shortcutNone: "No shortcut",
   appUpdates: "Updates",
   looksTitle: "Look for new versions in the background",
-  looksNote: "Every six hours, without opening this window; the picker says when there is one",
+  looksNote:
+    "LinkUnbound normally checks GitHub once a day. With this off, checks can still run when you open Settings or leave it open.",
   appRule: "When a rule decides",
   notifyTitle: "Warn when a rule opens without asking",
   notifyNote: "A brief notice, with the option to undo",
@@ -723,11 +729,11 @@ const EN: Record<Key, string> = {
   rescanBody:
     "The registry is read again and the detected browsers you hid will show up again. The names, arguments, icons and order you gave them are kept, and so are the browsers you added by hand.",
   careScratch: "Start from scratch",
-  resetTitle: "Reset the configuration",
-  resetNote: "Deletes every rule and every browser",
+  resetTitle: "Reset rules and browser entries",
+  resetNote: "Clears rules and saved browser entries in LinkUnbound",
   resetGo: "Reset",
   resetBody:
-    "Every rule and every browser is deleted, including the ones you added. This cannot be undone.",
+    "This clears rules and saved browser entries in LinkUnbound. Preferences, domain lists and cached files are kept. This cannot be undone.",
   unregisterTitle: "Remove LinkUnbound from Windows",
   unregisterNote: "Stops offering itself as a browser in the system list",
   unregisterGo: "Remove",
@@ -808,12 +814,12 @@ const EN: Record<Key, string> = {
   updateOpenShop: "Open Microsoft Store",
   updateUnanswered: "Microsoft Store did not answer; try again in a while",
   aboutWhat:
-    "When you open a link, LinkUnbound asks which browser you want it in. And once you keep giving the same answer, it stops asking.",
+    "LinkUnbound applies your rules to the links it receives. For other links, set a fallback browser or choose each time.",
   aboutPrivacy:
-    "No account, no ads, no telemetry, no server. The links you open never leave this machine.",
+    "Rules run on your device. LinkUnbound checks GitHub for app updates and downloads domain lists from the sources you choose.",
   aboutStar: "Star on GitHub",
   aboutRate: "Rate it in the Store",
-  badgeLocal: "Your data, yours",
+  badgeLocal: "Local rules",
   badgeOpen: "Open source",
   badgeFree: "Free",
   badgeQuiet: "No telemetry",

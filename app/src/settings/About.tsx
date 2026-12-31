@@ -4,16 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import bear from "../assets/linkunbound.svg";
 import { type Key, useSpoken, useWords } from "../i18n";
 import { composed } from "../markdown";
+import { REPO, REPO_LABEL } from "../project";
 import { offerMoved, saidPlainly } from "../refusal";
 import { CloudOff, Code, Gift, Key as KeyIcon } from "./Icons";
 import { Card, Line, Switch } from "./parts";
 import Star from "./Star";
 import type { Ready, StoreWait, Underway } from "./update";
 
-const REPO = "https://github.com/WeslyG/LinkUnbound";
 const RATING = "ms-windows-store://review/?ProductId=9N9F7C8Q43KC";
 const SHELF = "ms-windows-store://downloadsandupdates";
-const ALTERNATIVETO = "https://alternativeto.net/software/linkunbound/";
 
 type Build = {
   version: string;
@@ -425,7 +424,7 @@ export default function About({
           <Gives
             wide={lopsided}
             said={t("aboutStar")}
-            where="github.com/WeslyG/LinkUnbound"
+            where={REPO_LABEL}
             onPick={() => void openUrl(REPO).catch(noop)}
           >
             <path
@@ -450,9 +449,12 @@ export default function About({
 
       <div className="links">
         <External href={build?.repository ?? REPO}>{t("aboutRepo")}</External>
-        <External href={`${REPO}/issues`}>{t("aboutIssue")}</External>
-        <External href={ALTERNATIVETO}>AlternativeTo</External>
-        <External href={`${REPO}/blob/main/PRIVACY.md`}>{t("aboutPrivacyLink")}</External>
+        <External href={`${REPO}/issues/new`}>{t("aboutIssue")}</External>
+        <External
+          href={`${REPO}/blob/main/PRIVACY.md${language === "ru" ? "#русская-версия" : ""}`}
+        >
+          {t("aboutPrivacyLink")}
+        </External>
         <button
           type="button"
           aria-expanded={shown?.which === "notices"}
