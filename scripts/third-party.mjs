@@ -346,7 +346,7 @@ writeFileSync(
 LinkUnbound is GPL-3.0-only. The binary carries the work below, each under its own
 licence. Nothing of it was copied into LinkUnbound's own source, save the crates under
 \`vendor/\`, kept as published with the one change \`vendor/README.md\` describes. The licence text
-of every crate is in [THIRD-PARTY-LICENSES.md](https://github.com/rgdevment/LinkUnbound/blob/main/THIRD-PARTY-LICENSES.md),
+of every crate is in [THIRD-PARTY-LICENSES.md](https://github.com/WeslyG/LinkUnbound/blob/main/THIRD-PARTY-LICENSES.md),
 also under About → Licence texts.
 
 ## In the window (${js.size} packages)
@@ -373,7 +373,7 @@ writeFileSync(
 
 <!-- Written by \`npm run notices\`. Do not edit by hand. -->
 
-Every crate in [THIRD-PARTY-BUNDLED.md](https://github.com/rgdevment/LinkUnbound/blob/main/THIRD-PARTY-BUNDLED.md)
+Every crate in [THIRD-PARTY-BUNDLED.md](https://github.com/WeslyG/LinkUnbound/blob/main/THIRD-PARTY-BUNDLED.md)
 comes with the licence text it ships, or, when it ships none, the text of the licence it declares.
 Each text appears once, under the crates that carry it: ${licences.length} texts for ${rs.size} crates.
 

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useSpoken, useWords } from "../i18n";
 import { saidPlainly } from "../refusal";
 import Confirm from "./Confirm";
@@ -57,6 +57,7 @@ export default function DomainListsSettings({
   const [sourceUrl, setSourceUrl] = useState("");
   const [sourceText, setSourceText] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
+  const urlNote = useId();
   const enabled = prefs.domain_lists_enabled;
   const autoRefresh = prefs.domain_lists_auto_refresh;
   const hours = prefs.domain_lists_refresh_hours;
@@ -245,15 +246,21 @@ export default function DomainListsSettings({
               <option value="url">{t("domainListUrl")}</option>
             </select>
             {sourceType === "url" ? (
-              <input
-                type="url"
-                required
-                aria-label={t("domainListUrl")}
-                placeholder="https://example.org/domains.txt"
-                value={sourceUrl}
-                onChange={(event) => setSourceUrl(event.currentTarget.value)}
-                className={field}
-              />
+              <>
+                <input
+                  type="url"
+                  required
+                  aria-label={t("domainListUrl")}
+                  aria-describedby={urlNote}
+                  placeholder="https://example.org/domains.txt"
+                  value={sourceUrl}
+                  onChange={(event) => setSourceUrl(event.currentTarget.value)}
+                  className={field}
+                />
+                <p id={urlNote} className="text-[11px] text-neutral-500 dark:text-[#8B92A1]">
+                  {t("domainListUrlNote")}
+                </p>
+              </>
             ) : (
               <textarea
                 required

@@ -53,7 +53,7 @@ describe("welcome", () => {
     ).toBeInTheDocument();
     await press("Ahora no");
     expect(
-      screen.getByRole("heading", { name: "Así se ve cada vez que abras un enlace" }),
+      screen.getByRole("heading", { name: "Prueba cómo se abren los enlaces" }),
     ).toBeInTheDocument();
     expect(screen.getByText(/se abrirá en tu navegador de siempre/)).toBeInTheDocument();
   });
@@ -63,7 +63,7 @@ describe("welcome", () => {
     render(<Welcome />);
     await press("Comenzar");
     expect(
-      screen.getByRole("heading", { name: "Así se ve cada vez que abras un enlace" }),
+      screen.getByRole("heading", { name: "Prueba cómo se abren los enlaces" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/navegador de siempre/)).toBeNull();
   });
@@ -89,7 +89,7 @@ describe("welcome", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: "Así se ve cada vez que abras un enlace" },
+        { name: "Prueba cómo se abren los enlaces" },
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
@@ -108,13 +108,14 @@ describe("welcome", () => {
   });
 
   /// The picker runs in another process; only what it leaves behind says it was used.
-  it("waits for the picker before saying the test link worked", async () => {
+  it("mentions fallback and waits until the test link opens", async () => {
     answers({ system_is_default: () => Promise.resolve(true) });
     render(<Welcome />);
     await press("Comenzar");
-    await press(/rgdevment\.dev/);
+    expect(screen.getByText(/navegador de reserva/)).toBeInTheDocument();
+    await press("github.com/WeslyG/LinkUnbound");
     expect(invoke).toHaveBeenCalledWith("welcome_try");
-    expect(await screen.findByText(/Esperando a que elijas/)).toBeInTheDocument();
+    expect(await screen.findByText(/Esperando a que se abra/)).toBeInTheDocument();
     expect(screen.queryByText(/Eso es/)).toBeNull();
 
     answers({
@@ -131,10 +132,10 @@ describe("welcome", () => {
     render(<Welcome />);
     await press("Comenzar");
     await press("Ahora no");
-    await press(/rgdevment\.dev/);
+    await press("github.com/WeslyG/LinkUnbound");
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("welcome_try"));
     expect(screen.getByText(/se abrirá en tu navegador de siempre/)).toBeInTheDocument();
-    expect(screen.queryByText(/Esperando a que elijas/)).toBeNull();
+    expect(screen.queryByText(/Esperando a que se abra/)).toBeNull();
   });
 
   it("still offers the links step when the system could not be asked", async () => {

@@ -1,11 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import bear from "../assets/linkunbound.svg";
 import { useSpoken, useWords } from "../i18n";
+import { REPO } from "../project";
 import { headline, toldFor } from "./told";
 
-const RELEASES = "https://github.com/WeslyG/LinkUnbound/releases";
+const RELEASES = `${REPO}/releases`;
 
 export default function News() {
   const t = useWords();
@@ -28,7 +29,7 @@ export default function News() {
     void invoke("news_seen").catch(noop);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     ok.current?.focus();
     const held = (e: KeyboardEvent) => {

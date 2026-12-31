@@ -1,7 +1,7 @@
 {
   "name": "linkunbound",
   "private": true,
-  "repository": "github:rgdevment/LinkUnbound",
+  "repository": "github:WeslyG/LinkUnbound",
   "devDependencies": {
     "js-yaml": "^5.5.0",
     "markdownlint-cli2": "^0.24.1"

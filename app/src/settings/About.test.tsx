@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Speaking } from "../i18n";
 import About from "./About";
 import type { Ready, Underway } from "./update";
 
@@ -130,13 +131,26 @@ describe("about", () => {
   /// back, and one that reaches nothing at all is what a plain anchor does here.
   it("hands every link to the system browser", async () => {
     show();
-    for (const name of ["Abrir el repositorio", "Informar de un problema"]) {
+    for (const name of ["Abrir el repositorio", "Informar de un problema", "Privacidad"]) {
       await userEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
     }
 
     expect(opened).toEqual([
       "https://github.com/WeslyG/LinkUnbound",
-      "https://github.com/WeslyG/LinkUnbound/issues",
+      "https://github.com/WeslyG/LinkUnbound/issues/new",
+      "https://github.com/WeslyG/LinkUnbound/blob/main/PRIVACY.md",
+    ]);
+  });
+
+  it("opens the Russian section of the fork policy in Russian settings", async () => {
+    render(
+      <Speaking value="ru">
+        <Host from={null} step={null} />
+      </Speaking>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Конфиденциальность" }));
+    expect(opened).toEqual([
+      "https://github.com/WeslyG/LinkUnbound/blob/main/PRIVACY.md#русская-версия",
     ]);
   });
 

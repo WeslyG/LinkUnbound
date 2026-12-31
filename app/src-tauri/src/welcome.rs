@@ -1,9 +1,6 @@
 use std::sync::Mutex;
 
-use crate::{shell, store, system};
-
-/// The page the third step opens: any link would do, as long as it goes through the system.
-const TRY_ME: &str = "https://github.com/WeslyG/LinkUnbound";
+use crate::{about::REPOSITORY, shell, store, system};
 
 /// When the test link was sent, so an older pick does not answer for it.
 #[derive(Default)]
@@ -52,7 +49,7 @@ pub fn welcome_try(trying: tauri::State<'_, Trying>) -> Result<(), String> {
     if let Ok(mut since) = trying.0.lock() {
         *since = linkunbound_core::seconds_now();
     }
-    tauri_plugin_opener::open_url(TRY_ME, None::<&str>).map_err(|e| e.to_string())
+    tauri_plugin_opener::open_url(REPOSITORY, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
