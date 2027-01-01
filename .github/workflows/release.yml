@@ -199,7 +199,7 @@ jobs:
           VERSION: ${{ steps.resolve.outputs.version }}
         run: bash scripts/news.sh "$VERSION"
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           node-version-file: .nvmrc
@@ -237,7 +237,7 @@ jobs:
           version: ${{ needs.version.outputs.version }}
           targets: ${{ env.TARGET }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -477,7 +477,7 @@ jobs:
           version: ${{ needs.version.outputs.version }}
           targets: ${{ matrix.target }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -797,7 +797,7 @@ jobs:
             app/package-lock.json
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false

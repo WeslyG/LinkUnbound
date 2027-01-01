@@ -63,7 +63,7 @@ jobs:
         run: git diff "$(git merge-base "$BASE" HEAD)" -- crates/linkunbound-core crates/linkunbound-shell > branch.diff
 
       - uses: ./.github/actions/toolchain
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
         with:
           tool: nextest,cargo-mutants
 
@@ -113,7 +113,7 @@ jobs:
         run: git diff "$(git merge-base "$BASE" HEAD)" -- crates/linkunbound-mac crates/linkunbound-core crates/linkunbound-shell > branch.diff
 
       - uses: ./.github/actions/toolchain
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
         with:
           tool: nextest,cargo-mutants
 
@@ -158,7 +158,7 @@ jobs:
         run: git diff "$(git merge-base "$BASE" HEAD)" -- app/src-tauri/src > branch.diff
 
       - uses: ./.github/actions/toolchain
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
         with:
           tool: nextest,cargo-mutants
 
@@ -232,7 +232,7 @@ jobs:
           echo "list=$list" >> "$GITHUB_OUTPUT"
           if [ -n "$list" ] || [ "$STRYKER" = "true" ]; then echo "any=yes" >> "$GITHUB_OUTPUT"; fi
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.touched.outputs.any == 'yes'
         with:
           node-version-file: .nvmrc
